@@ -7,10 +7,10 @@
 <link rel="icon" href="mark.svg">
 <script>document.documentElement.dataset.theme=localStorage.gatewiseTheme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
 <link rel="stylesheet" href="style.css">
-</head>
+<link rel="stylesheet" href="learn.css"></head>
 <body>
 <header><div class="wrap bar">
-<a href="#syllabus" class="brand"><img src="mark.svg" width="34" height="34" alt="">Gatewise</a>
+<a href="#path" class="brand"><img src="mark.svg" width="34" height="34" alt="">Gatewise</a>
 <nav aria-label="Primary"></nav>
 <div class="row end"><a class="hub" href="https://algohub-auggie.vercel.app/" target="_blank" rel="noopener">AlgoHub<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M6 5h13v13"/></svg></a><button id="theme" class="tool"></button></div>
 </div></header>
@@ -22,7 +22,7 @@
 <div class="row"><button class="primary" id="start"></button><button class="ghost" id="source" onclick="sources()">Official syllabus</button></div></div>
 <button id="progress" onclick="overview()"></button>
 </section>
-<div class="toolbar"><h2></h2><div class="tools">
+<div id="learn"></div><div class="toolbar"><h2></h2><div class="tools">
 <label class="search"><input type="search" placeholder="Search subjects or topics" aria-label="Search subjects or topics"><kbd>/</kbd></label>
 <label class="filter"><select aria-label="Filter by progress"><option value="">Filter</option><option>Not started</option><option>In progress</option><option>Completed</option></select></label>
 <div id="views" class="row" role="group" aria-label="Subject layout"></div>
@@ -31,5 +31,5 @@
 <footer>Independent study resource · Progress saved in this browser <a href="https://gate2027.iitm.ac.in/exam_papers_and_syllabus" target="_blank" rel="noopener">GATE 2027 · IIT Madras<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M6 5h13v13"/></svg></a></footer>
 </main>
 <dialog aria-labelledby="dialogTitle"><div class="row top"><div id="tag"></div><button aria-label="Close" onclick="modal.close()" id="close"></button></div><div id="body"></div></dialog>
-<script src="data.js"></script><script src="syllabus.js"></script><script src="icons.js"></script><script src="recall.js"></script><script src="app.js"></script>
+<script src="data.js"></script><script src="syllabus.js"></script><script src="icons.js"></script><script src="recall.js"></script><script src="lessons.js"></script><script src="learn.js"></script><script src="app.js"></script>
 </body></html>

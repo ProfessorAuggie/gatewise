@@ -88,7 +88,7 @@ input::placeholder{color:var(--quiet)}
 .search:focus-within,.filter:focus-within{border-color:var(--brand);box-shadow:0 0 0 2px var(--accent)}
 kbd{font:12px monospace;border-radius:4px;padding:2px 6px;border:1px solid var(--rule);background:var(--page)}
 .filter{position:relative;color:var(--body);font-weight:600}
-select{position:absolute;inset:0;width:100%;opacity:0}
+.filter select{position:absolute;inset:0;width:100%;opacity:0}
 #views{padding:3px;gap:2px}
 #views button{padding:7px;border-radius:6px;color:var(--quiet)}
 #views [aria-pressed=true]{background:var(--accent);color:var(--brand)}

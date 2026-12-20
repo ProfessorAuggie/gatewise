@@ -19,3 +19,11 @@ Run `python3 -m http.server 3000` and visit http://localhost:3000. On Vercel, im
 Each row of syllabus.js maps to one revision note in data.js and one exercise in recall.js. Keep indices stable when editing or migrate local progress. Earlier versions tracked entire groups. Opening this version credits every item in a previously completed group.
 
 The interface uses system fonts and remembers the selected light or dark theme and grid or list layout in local storage.
+
+## Guided study
+
+The default study path branches into programming and data, computer systems, and theory and languages. General Aptitude can be studied throughout. This is a suggested order, not an official prerequisite graph. The Syllabus tab keeps the official section ordering.
+
+Each of the 57 study groups has one worked example in lessons.js. Each entry is a prompt followed by three pairs of display text and explanation, separated by pipes. The navigator in learn.js uses the same indices as syllabus.js. A lesson URL such as #lesson-3-4 opens trees and heaps directly.
+
+The last lesson, walkthrough steps and scratch work are saved in this browser. Only explicit checklist changes count toward syllabus completion. Worked examples illustrate selected concepts from each group and do not cover every checklist item individually.
