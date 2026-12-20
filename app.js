@@ -1,7 +1,22 @@
 const $=s=>document.querySelector(s),modal=$('dialog'),content=$('#body'),search=$('input'),filter=$('select')
 const site='https://gate2027.iitm.ac.in'
 const pages=['Syllabus','Practice','Past papers','Saved'],routes=['syllabus','practice','papers','saved']
-const colors=['6442e8','0879dc','009779','dc6915','ca3987','097eab','7b4ade','05877e','3c5fde','ae48bf','ba7118']
+const root=document.documentElement
+function theme(){
+ const dark=root.dataset.theme==='dark'
+ $('#theme').innerHTML=icon(dark?'sun':'moon')
+ $('#theme').title='Switch to '+(dark?'light':'dark')+' mode'
+ $('#theme').setAttribute('aria-label',$('#theme').title)
+}
+$('#theme').onclick=()=>{
+ localStorage.gatewiseTheme=root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'
+ theme()
+}
+theme()
+function layout(name){
+ localStorage.gatewiseLayout=name
+ render()
+}
 const state=JSON.parse(localStorage.gatewise||'{}')
 const counts=outline.map(rows=>rows.flat().length),total=counts.reduce((a,b)=>a+b)
 const key=(i,j,k)=>'item-'+i+'-'+j+'-'+k
@@ -38,10 +53,14 @@ function groupMatches(i,j){
  return [note(i,j)[0],...outline[i][j]].some(matches)
 }
 function render(){
- $('nav').innerHTML=pages.map((name,n)=>`<button class="${page===n?'active':''}" onclick="location.hash='${routes[n]}'">${icon(['book','Practice','layers','Bookmarks'][n])}${name}</button>`).join('')
+ $('nav').innerHTML=pages.map((name,n)=>`<button ${page===n?'aria-current="page"':''} onclick="location.hash='${routes[n]}'">${icon(['book','Practice','layers','Bookmarks'][n])}${name}</button>`).join('')
  const completed=subjects.reduce((sum,_,i)=>sum+done(i),0)
- $('#progress').innerHTML=`<span class="ring" style="--done:${100*completed/total}%"></span>${Math.floor(100*completed/total)}% complete`
- $('#stats').textContent=`11 subjects　·　${total} topics　·　${completed} completed`
+ const list=localStorage.gatewiseLayout==='list'
+ $('#grid').classList.toggle('list',list&&page!==2)
+ $('#views').innerHTML=['Grid','List'].map((view,i)=>`<button title="${view} view" aria-label="${view} view" aria-pressed="${list===Boolean(i)}" onclick="layout('${view.toLowerCase()}')">${icon(i?'list':'Subjects')}</button>`).join('')
+ const percentage=completed===0?0:Math.max(1,Math.floor(100*completed/total))
+ $('#progress').innerHTML=`<span class="ring" style="--done:${100*completed/total}%"><b>${percentage}%</b></span><span class="progress-copy">Your progress<small>${completed} of ${total} topics completed</small><span class="row">View breakdown ${icon('arrow')}</span></span>`
+ $('#stats').textContent='Computer Science and Information Technology'
  $('#start').innerHTML=(completed===total?'Review subjects':completed?'Continue learning':'Start learning')+icon('arrow')
  $('#hero').hidden=page!==0
  $('.tools').hidden=page===2
@@ -55,14 +74,14 @@ function render(){
  })
  $('h2').innerHTML=(page===0?(search.value||filter.value?'Subjects':'All subjects'):['','Practice quizzes','','Saved subjects'][page])+' <span class="count">'+ids.length+'</span>'
  $('#grid').innerHTML=ids.map(i=>{
- const [name,symbol]=subjects[i],saved=!!state['b'+i],c='#'+colors[i]
- return `<article style="--fg:${c};--bg:${c}16">
- <div class="row"><div class="tile">${icon(({0:'sigma',6:'layers',10:'bulb'})[i]||symbol)}</div>
- <span class="section">${label(i)}</span>
- <button class="save ${saved?'saved':''}" aria-pressed="${saved}" aria-label="Save ${name}" onclick="bookmark(${i})">${icon('Bookmarks')}</button></div>
- <button class="title" onclick="${page===1?'quiz':'study'}(${i})">${name}</button><p>${summaries[i]}</p>
+ const [name,symbol]=subjects[i],saved=!!state['b'+i]
+ return `<article class="subject">
+ <div class="tile">${icon(({0:'sigma',6:'layers',10:'bulb'})[i]||symbol)}</div>
+
+ <button class="save ${saved?'saved':''}" aria-pressed="${saved}" aria-label="Save ${name}" onclick="bookmark(${i})">${icon('Bookmarks')}</button>
+ <button class="title" onclick="${page===1?'quiz':'study'}(${i})">${name}</button><p>${summaries[i]}</p><div class="completion">
  ${page===1?`<div class="row meta">${state['score'+i]?'Last score · '+state['score'+i]:'3 questions'}${icon('arrow')}</div>`:`<div class="row meta"><span>${done(i)} / ${counts[i]} topics</span>${pct(i)}%</div>${bar(pct(i))}`}
- </article>`
+ </div></article>`
  }).join('')||'<p>'+(page===3&&!search.value&&!filter.value?'Save subjects using the bookmark on each card.':'No matching subjects. Try a different search or filter.')+'</p>'
 }
 function show(tag,title,html){

@@ -18,4 +18,4 @@ Run `python3 -m http.server 3000` and visit http://localhost:3000. On Vercel, im
 
 Each row of syllabus.js maps to one revision note in data.js and one exercise in recall.js. Keep indices stable when editing or migrate local progress. Earlier versions tracked entire groups. Opening this version credits every item in a previously completed group.
 
-Plus Jakarta Sans is included under the SIL Open Font License in OFL.txt.
+The interface uses system fonts and remembers the selected light or dark theme and grid or list layout in local storage.

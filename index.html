@@ -4,28 +4,32 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gatewise · GATE CSE 2027</title>
 <meta name="description" content="Track the GATE 2027 CS and General Aptitude syllabi, review key concepts and practise with official past papers.">
+<link rel="icon" href="mark.svg">
+<script>document.documentElement.dataset.theme=localStorage.gatewiseTheme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header><div class="wrap bar">
-<a href="#syllabus" class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="currentColor"><path d="M2 11L18 2l16 9-16 9zM2 16l16 9 16-9v6L18 31 2 22z"/><path d="M2 25l16 9 16-9v3L18 37 2 28z"/></svg>Gatewise</a>
-<nav></nav><button id="progress" onclick="overview()"></button>
+<a href="#syllabus" class="brand"><img src="mark.svg" width="34" height="34" alt="">Gatewise</a>
+<nav aria-label="Primary"></nav>
+<div class="row end"><a class="hub" href="https://algohub-auggie.vercel.app/" target="_blank" rel="noopener">AlgoHub<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M6 5h13v13"/></svg></a><button id="theme" class="tool"></button></div>
 </div></header>
 <main class="wrap">
 <section id="hero">
-<canvas aria-hidden="true"></canvas>
-<div class="copy"><div class="eyebrow"><i></i> Study dashboard</div>
-<h1>GATE CSE <span>2027</span></h1>
+<div class="copy">
+<h1>GATE CSE <span>2027<svg viewBox="0 0 120 9" aria-hidden="true"><path d="M1 7Q40 -3 117 4Q122 6 115 7Q59 4 3 9Z"/></svg></span></h1>
 <p id="stats"></p>
 <div class="row"><button class="primary" id="start"></button><button class="ghost" id="source" onclick="sources()">Official syllabus</button></div></div>
+<button id="progress" onclick="overview()"></button>
 </section>
 <div class="toolbar"><h2></h2><div class="tools">
 <label class="search"><input type="search" placeholder="Search subjects or topics" aria-label="Search subjects or topics"><kbd>/</kbd></label>
 <label class="filter"><select aria-label="Filter by progress"><option value="">Filter</option><option>Not started</option><option>In progress</option><option>Completed</option></select></label>
+<div id="views" class="row" role="group" aria-label="Subject layout"></div>
 </div></div>
 <div id="grid"></div>
-<footer>Independent study resource · Progress saved in this browser <a href="https://gate2027.iitm.ac.in/exam_papers_and_syllabus" target="_blank" rel="noopener">GATE 2027 · IIT Madras ↗</a></footer>
+<footer>Independent study resource · Progress saved in this browser <a href="https://gate2027.iitm.ac.in/exam_papers_and_syllabus" target="_blank" rel="noopener">GATE 2027 · IIT Madras<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M6 5h13v13"/></svg></a></footer>
 </main>
 <dialog aria-labelledby="dialogTitle"><div class="row top"><div id="tag"></div><button aria-label="Close" onclick="modal.close()" id="close"></button></div><div id="body"></div></dialog>
-<script src="data.js"></script><script src="syllabus.js"></script><script src="icons.js"></script><script src="art.js"></script><script src="recall.js"></script><script src="app.js"></script>
+<script src="data.js"></script><script src="syllabus.js"></script><script src="icons.js"></script><script src="recall.js"></script><script src="app.js"></script>
 </body></html>
