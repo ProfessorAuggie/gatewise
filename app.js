@@ -1,73 +1,158 @@
-const paths={
-Subjects:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
-Practice:'M8 5H4v16h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6',
-Bookmarks:'M5 21V4q0-2 2-2h10q2 0 2 2v17l-7-5z',
-gate:'M2 7h5M2 17h5M7 4h5a8 8 0 0 1 0 16H7ZM20 12h3',
-cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',
-code:'M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18',
-tree:'M9 2h6v6H9zM12 8v4M5 16v-4h14v4M2 16h6v6H2zM16 16h6v6h-6z',
-nodes:'M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 11l8-5M8 13l8 5M19 8v8',
-screen:'M2 4h20v14H2zM12 18v3M7 21h10',
-db:'M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0',
-arrow:'M3 12h18m-7-7 7 7-7 7'}
-const icon=k=>paths[k]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>':k
-const $=s=>document.querySelector(s), modal=$('dialog'),content=$('#body'),search=$('input'),nav=$('nav')
-const pages=['Subjects','Practice','Bookmarks'],state=JSON.parse(localStorage.gatewise||'{}')
-const topics=i=>subjects[i].slice(2,-1),done=i=>topics(i).filter((_,j)=>state[i+'-'+j]).length
-let page=0
-function toggle(key){
- state[key]=!state[key]
+const $=s=>document.querySelector(s),modal=$('dialog'),content=$('#body'),search=$('input'),filter=$('select')
+const site='https://gate2027.iitm.ac.in'
+const pages=['Syllabus','Practice','Past papers','Saved'],routes=['syllabus','practice','papers','saved']
+const colors=['6442e8','0879dc','009779','dc6915','ca3987','097eab','7b4ade','05877e','3c5fde','ae48bf','ba7118']
+const state=JSON.parse(localStorage.gatewise||'{}')
+const counts=outline.map(rows=>rows.flat().length),total=counts.reduce((a,b)=>a+b)
+const key=(i,j,k)=>'item-'+i+'-'+j+'-'+k
+const label=i=>i===10?'General aptitude':'Section '+String(i+1).padStart(2,'0')
+const note=(i,j)=>subjects[i][j+2].split('|')
+const done=i=>outline[i].reduce((sum,row,j)=>sum+row.filter((_,k)=>state[key(i,j,k)]).length,0)
+const pct=i=>Math.floor(100*done(i)/counts[i])
+const bar=p=>'<div class="track"><div style="width:'+p+'%"></div></div>'
+let page
+outline.forEach((rows,i)=>rows.forEach((row,j)=>{
+ if(state[i+'-'+j]) {
+ row.forEach((_,k)=>state[key(i,j,k)]=true)
+ delete state[i+'-'+j]
+ }
+}))
+function save(){
  localStorage.gatewise=JSON.stringify(state)
  render()
 }
-function go(i){page=i;search.value='';render()}
+function bookmark(i){
+ state['b'+i]=!state['b'+i]
+ save()
+}
+function route(){
+ page=Math.max(0,routes.indexOf(location.hash.slice(1)))
+ search.value=filter.value=''
+ render()
+ window.scrollTo(0,0)
+}
+function matches(s){
+ return s.toLowerCase().includes(search.value.trim().toLowerCase())
+}
+function groupMatches(i,j){
+ return [note(i,j)[0],...outline[i][j]].some(matches)
+}
 function render(){
- nav.innerHTML=pages.map((p,i)=>`<button class="${i===page?'active':''}" onclick="go(${i})">${icon(p)}${p}</button>`).join('')
- const ids=subjects.map((_,i)=>i).filter(i=>(page!==2||state['b'+i])&&[subjects[i][0],...topics(i)].some(s=>s.split('|')[0].toLowerCase().includes(search.value.trim().toLowerCase())))
- const total=subjects.reduce((n,_,i)=>n+done(i),0)
- $('#intro').textContent=page===1?'Test your understanding with one question per subject.':total?total+' of '+subjects.reduce((n,_,i)=>n+topics(i).length,0)+' topics complete. Pick up where you left off.':'Explore the syllabus, track your progress, and practice for GATE.'
- $('#start').innerHTML=(page===1?'Start practice':total?'Continue learning':'Start learning')+icon('arrow')
- $('#start').onclick=()=>openCard(ids.find(i=>page===1?!state['q'+i]:done(i)<topics(i).length)??ids[0]??0,true)
- $('#heading').innerHTML=(page===0?'All subjects':pages[page])+' <b class="count">'+ids.length+'</b>'
+ $('nav').innerHTML=pages.map((name,n)=>`<button class="${page===n?'active':''}" onclick="location.hash='${routes[n]}'">${icon(['book','Practice','layers','Bookmarks'][n])}${name}</button>`).join('')
+ const completed=subjects.reduce((sum,_,i)=>sum+done(i),0)
+ $('#progress').innerHTML=`<span class="ring" style="--done:${100*completed/total}%"></span>${Math.floor(100*completed/total)}% complete`
+ $('#stats').textContent=`11 subjects　·　${total} topics　·　${completed} completed`
+ $('#start').innerHTML=(completed===total?'Review subjects':completed?'Continue learning':'Start learning')+icon('arrow')
+ $('#hero').hidden=page!==0
+ $('.tools').hidden=page===2
+ $('.filter').hidden=page===1
+ $('#filterText').textContent=filter.value||'Filter'
+ if(page===2)return papers()
+ const ids=subjects.map((_,i)=>i).filter(i=>{
+ if(page===3&&!state['b'+i])return false
+ if(filter.value&&filter.value!==(pct(i)===100?'Completed':done(i)?'In progress':'Not started'))return false
+ return matches(subjects[i][0])||matches(summaries[i])||outline[i].some((_,j)=>groupMatches(i,j))
+ })
+ $('h2').innerHTML=(page===0?(search.value||filter.value?'Subjects':'All subjects'):['','Practice quizzes','','Saved subjects'][page])+' <span class="count">'+ids.length+'</span>'
  $('#grid').innerHTML=ids.map(i=>{
- const [name,k]=subjects[i],c=['3265ef','8b46de','039d82','ec7625','da4487','138ec8'][i%6],n=topics(i).length,p=Math.round(done(i)*100/n),saved=!!state['b'+i]
- return `<article><div class="row"><div class="icon" style="color:#${c};background:#${c}16">${icon(k)}</div><button aria-label="Bookmark ${name}" aria-pressed="${saved}" class="save ${saved?'saved':''}" onclick="toggle('b${i}')">${icon('Bookmarks')}</button></div><button class="title" onclick="openCard(${i})">${name}</button><div class="row meta">${page===1?(state['q'+i]?'Solved · Try again':'1 practice question')+icon('arrow'):'<span>'+n+' topics</span><span>'+p+'%</span>'}</div>${page===1?'':'<div class="track"><div style="width:'+p+'%"></div></div>'}</article>`
- }).join('')||'<p>'+(search.value?'No matching subjects or topics.': 'Bookmark a subject to find it here.')+'</p>'
+ const [name,symbol]=subjects[i],saved=!!state['b'+i],c='#'+colors[i]
+ return `<article style="--fg:${c};--bg:${c}16">
+ <div class="row"><div class="tile">${icon(({0:'sigma',6:'layers',10:'bulb'})[i]||symbol)}</div>
+ <span class="section">${label(i)}</span>
+ <button class="save ${saved?'saved':''}" aria-pressed="${saved}" aria-label="Save ${name}" onclick="bookmark(${i})">${icon('Bookmarks')}</button></div>
+ <button class="title" onclick="${page===1?'quiz':'study'}(${i})">${name}</button><p>${summaries[i]}</p>
+ ${page===1?`<div class="row meta">${state['score'+i]?'Last score · '+state['score'+i]:'3 questions'}${icon('arrow')}</div>`:`<div class="row meta"><span>${done(i)} / ${counts[i]} topics</span>${pct(i)}%</div>${bar(pct(i))}`}
+ </article>`
+ }).join('')||'<p>'+(page===3&&!search.value&&!filter.value?'Save subjects using the bookmark on each card.':'No matching subjects. Try a different search or filter.')+'</p>'
 }
-function openCard(i,resume=false){
- if(page===1)return quiz(i)
- let first=topics(i).findIndex((s,j)=>resume?!state[i+'-'+j]:search.value&&s.split('|')[0].toLowerCase().includes(search.value.toLowerCase()))
- content.innerHTML='<h2>'+subjects[i][0]+'</h2>'+topics(i).map((s,j)=>{
- const [title,note]=s.split('|'),key=i+'-'+j
- return `<details ${j===first?'open':''}><summary>${title}</summary><p>${note}</p><p><label><input type="checkbox" onchange="toggle('${key}')" ${state[key]?'checked':''}> Completed</label></p></details>`
- }).join('')+`<button class="primary" onclick="quiz(${i})">Practice ${icon('arrow')}</button>`
- modal.showModal()
+function show(tag,title,html){
+ $('#tag').textContent=tag
+ content.innerHTML='<h2 id="dialogTitle">'+title+'</h2>'+html
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+ $('#close').focus()
 }
-function quiz(i){
- const [question,...answers]=subjects[i].at(-1).split('|'),why=answers.pop()
- content.innerHTML='<h2>'+subjects[i][0]+'</h2>'+question
- const feedback=document.createElement('p')
- feedback.role='status'
- const offset=Math.floor(Math.random()*3)
- for(let j=0;j<3;j++){
- const a=(offset+j)%3,b=document.createElement('button')
- b.className='choice';b.textContent=answers[a]
- b.onclick=()=>{
- feedback.textContent=a?'Incorrect. Try again.':'Correct! '+why
- b.style.color=a?'#b32a39':'#00805b'
- if(!a){
- if(!state['q'+i])toggle('q'+i)
- content.querySelectorAll('button').forEach(btn=>btn.disabled=true)
- const next=document.createElement('button')
- next.className='primary';next.textContent=i===10?'Finish':'Next subject'
- next.onclick=()=>i===10?modal.close():quiz(i+1)
- content.append(next)
- }
- }
- content.append(b)
- }
- content.append(feedback)
- modal.showModal()
+function study(i,resume=false){
+ const rows=outline[i]
+ const first=rows.findIndex((row,j)=>resume?row.some((_,k)=>!state[key(i,j,k)]):groupMatches(i,j))
+ const groups=rows.map((row,j)=>{
+ const [title,text]=note(i,j)
+ const [prompt,answer]=recall[i][j].split("|")
+ return `<details ${j===Math.max(first,0)||(!resume&&search.value&&groupMatches(i,j))?'open':''}>
+ <summary>${title}<span>${row.filter((_,k)=>state[key(i,j,k)]).length} / ${row.length}</span></summary>
+ <p><strong>Revision note</strong><br>${text}</p>
+ ${row.map((topic,k)=>`<label class="check"><input type="checkbox" onchange="mark(this,${i},${j},${k})" ${state[key(i,j,k)]?'checked':''}><span>${topic}</span></label>`).join('')}
+ <div class="recall"><strong>Quick check</strong><br>${prompt}<details><summary>Show solution</summary>${answer}</details></div>
+ </details>`
+ }).join('')
+ show(label(i),subjects[i][0],`<div id="status"></div>${groups}<button class="primary" onclick="quiz(${i})">Practice this subject ${icon('arrow')}</button>`)
+ statusBar(i)
 }
-search.oninput=render
-render()
+function statusBar(i){
+ $('#status').innerHTML=done(i)+' of '+counts[i]+' topics completed'+bar(pct(i))
+}
+function mark(box,i,j,k){
+ state[key(i,j,k)]=box.checked
+ state.last=i
+ const group=box.closest('details')
+ group.querySelector('summary span').textContent=group.querySelectorAll(':checked').length+' / '+outline[i][j].length
+ statusBar(i)
+ save()
+}
+function overview(){
+ show('Syllabus tracker','Your progress',subjects.map(([name],i)=>`<button class="link" onclick="study(${i},true)">${name}<span>${done(i)} / ${counts[i]}</span>${bar(pct(i))}</button>`).join(''))
+}
+const link=(url,name)=>`<a class="row" target="_blank" rel="noopener" href="${url}">${name} ${icon('external')}</a>`
+function sources(){
+ show('IIT Madras · GATE 2027','Official syllabus',`<p>Read the original syllabi from the organizing institute. Gatewise groups the listed material into ${total} checklist items. The revision notes and practice quizzes are independent study aids.</p>
+ ${['CS','GA'].map((code,i)=>'<div class="link">'+link(site+'/static/doc/GATE2027_Syllabus/'+code+'_GATE2027_Syllabus.pdf',i?'General Aptitude (PDF)':'Computer Science and Information Technology (PDF)')+'</div>').join('')}
+ <div class="link">${link(site+'/exam_papers_and_syllabus','All GATE 2027 test papers and syllabi')}</div>`)
+}
+function papers(){
+ $('h2').textContent='Official past papers'
+ const base=site+'/static/doc/download/'
+ $('#grid').innerHTML=[2026,2025,2024].flatMap(y=>[1,2].map(n=>{
+ const cs='CS'+n
+ const [paper,answers]=y===2026?['2026/QPs/'+cs,'2026/Keys/'+cs+'_Keys']:y===2025?['2025/'+cs+'2025','2025_Key/'+cs+'_Keys']:['2024/'+cs+'24S'+(n+4),'2024/'+cs+'FinalAnswerKey']
+ return `<article><div class="section">GATE · Session ${n}</div><h3>${y} Computer Science · ${cs}</h3><div class="link">${link(base+paper+'.pdf','Question paper')}</div><br>${link(base+answers+'.pdf','Answer key')}</article>`
+ })).join('')+link(site+'/download','Full IIT Madras archive')
+}
+function quiz(i,n=0,score=0){
+ if(n===3){
+ state['score'+i]=score+' / 3';save()
+ show(subjects[i][0],'You scored '+score+' / 3',`<button class="primary" onclick="study(${i})">Review subject</button><button class="link" onclick="quiz(${i})">Try again</button>`)
+ return
+ }
+ const [question,correct,b,c,why]=[subjects[i].at(-1),...extra[i]][n].split('|')
+ show('Practice · '+(n+1)+' of 3',question,'')
+ const choices=[correct,b,c]
+ for(let j=2;j>0;j--){
+ const k=Math.floor(Math.random()*(j+1))
+ ;[choices[j],choices[k]]=[choices[k],choices[j]]
+ }
+ choices.forEach(answer=>{
+ const btn=document.createElement('button')
+ btn.className='choice';btn.textContent=answer
+ btn.onclick=()=>{
+ const ok=answer===correct
+ content.querySelectorAll('button').forEach(el=>{
+ el.disabled=true
+ if(el.textContent===correct)el.classList.add('correct')
+ })
+ if(!ok)btn.classList.add('wrong')
+ content.insertAdjacentHTML('beforeend',`<p role="status"><strong>${ok?'Correct!':'Answer · '+correct}</strong><br>${why}</p><button class="primary" onclick="quiz(${i},${n+1},${score+Number(ok)})">${n===2?'See results':'Next question'} ${icon('arrow')}</button>`)
+ }
+ content.append(btn)
+ })
+}
+$('.search').insertAdjacentHTML('afterbegin',icon('search'))
+$('.filter').insertAdjacentHTML('beforeend',icon('filter')+'<span id="filterText"></span>')
+$('#close').innerHTML=icon('close')
+$('#source').insertAdjacentHTML('afterbegin',icon('book'))
+$('#start').onclick=()=>study(state.last!=null&&pct(state.last)<100?state.last:Math.max(0,subjects.findIndex((_,i)=>pct(i)<100)),true)
+search.oninput=filter.onchange=render
+window.onhashchange=()=>{modal.close();route()}
+window.onkeydown=e=>{
+ if(e.key==='/'&&!modal.open&&page!==2&&document.activeElement!==search){e.preventDefault();search.focus()}
+}
+route()

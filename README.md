@@ -1,13 +1,21 @@
-# Gatewise
+# Gatewise · GATE CSE 2027
 
-A static GATE CSE study site with 11 subject areas, 57 topic notes and 11 practice questions. Bookmarks and progress are stored in the current browser for each site origin.
+A browser-based study tracker for the ten CS sections and General Aptitude. The site groups the syllabus into 156 checklist items with 57 revision notes and self-checks, 33 original quiz questions and links to six past papers and answer keys. Progress, quiz scores and saved subjects are local to the current browser and site origin.
 
-## Deploy on Vercel
+## Sources
 
-Import this GitHub repository at https://vercel.com/new. Choose **Other** as the framework preset, keep the root directory at `./`, leave the build command empty and use the default output directory. Click **Deploy**. No environment variables are required.
+- [IIT Madras GATE 2027 CS syllabus](https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf)
+- [General Aptitude syllabus](https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/GA_GATE2027_Syllabus.pdf)
+- [Official past paper archive](https://gate2027.iitm.ac.in/download)
 
-## Local preview
+Gatewise is independent. Topic groupings, counts, notes, checks and quizzes are editorial. The linked PDFs are authoritative.
 
-Run `python3 -m http.server 3000` in the repository root and visit http://localhost:3000.
+## Run and deploy
 
-Edit `data.js` for subjects, notes and questions. Each subject ends with a question, the correct answer, two distractors and an explanation separated by pipes. Keep subject and topic order stable because saved progress uses their positions.
+Run `python3 -m http.server 3000` and visit http://localhost:3000. On Vercel, import the repository using **Other**, the root directory and no build command. No environment variables or dependencies are needed.
+
+## Editing
+
+Each row of syllabus.js maps to one revision note in data.js and one exercise in recall.js. Keep indices stable when editing or migrate local progress. Earlier versions tracked entire groups. Opening this version credits every item in a previously completed group.
+
+Plus Jakarta Sans is included under the SIL Open Font License in OFL.txt.
