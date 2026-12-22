@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),modal=$('dialog'),content=$('#body'),search=$('input'),filter=$('select')
 const site='https://gate2027.iitm.ac.in'
-const pages=['Syllabus','Practice','Past papers','Saved','Study path'],routes=['syllabus','practice','papers','saved','path']
+const pages=['Syllabus','Practice','Past papers','Saved','Study path','Calendar'],routes=['syllabus','practice','papers','saved','path','calendar']
 const root=document.documentElement
 function theme(){
  const dark=root.dataset.theme==='dark'
@@ -54,7 +54,7 @@ function groupMatches(i,j){
  return [note(i,j)[0],...outline[i][j]].some(matches)
 }
 function render(){
- $('nav').innerHTML=[4,0,1,2,3].map(n=>`<button ${page===n?'aria-current="page"':''} onclick="location.hash='${routes[n]}'">${icon(['book','Practice','layers','Bookmarks','tree'][n])}${pages[n]}</button>`).join('')
+ $('nav').innerHTML=[4,5,0,1,2,3].map(n=>`<button ${page===n?'aria-current="page"':''} onclick="location.hash='${routes[n]}'">${icon(['book','Practice','layers','Bookmarks','tree','calendar'][n])}${pages[n]}</button>`).join('')
  const completed=subjects.reduce((sum,_,i)=>sum+done(i),0)
  const list=localStorage.gatewiseLayout==='list'
  $('#grid').classList.toggle('list',list&&page!==2)
@@ -63,12 +63,13 @@ function render(){
  $('#progress').innerHTML=`<span class="ring" style="--done:${100*completed/total}%"><b>${percentage}%</b></span><span class="progress-copy">Your progress<small>${completed} of ${total} topics completed</small><span class="row">View breakdown ${icon('arrow')}</span></span>`
  $('#stats').textContent='Computer Science and Information Technology'
  $('#start').innerHTML=(completed===total?'Review subjects':completed?'Continue learning':'Start learning')+icon('arrow')
- const learning=page===4
+ const learning=page>=4
  const lesson=location.hash.match(/^#lesson-(\d+)-(\d+)$/)
  const inside=learning&&lesson&&!!examples[+lesson[1]]?.[+lesson[2]]
- $('#hero').hidden=!learning||inside
+ $('#hero').hidden=page!==4||inside
  $('#learn').hidden=!learning
  $('.toolbar').hidden=$('#grid').hidden=learning
+ if(page===5)return calendar()
  if(learning){
    if(inside)lessonPage(+lesson[1],+lesson[2])
    else roadmap()
@@ -185,6 +186,6 @@ $('#source').insertAdjacentHTML('afterbegin',icon('book'))
 search.oninput=filter.onchange=render
 window.onhashchange=()=>{modal.close();route()}
 window.onkeydown=e=>{
- if(e.key==='/'&&!modal.open&&page!==4&&page!==2&&document.activeElement!==search){e.preventDefault();search.focus()}
+ if(e.key==='/'&&!modal.open&&page<4&&page!==2&&document.activeElement!==search){e.preventDefault();search.focus()}
 }
 route()

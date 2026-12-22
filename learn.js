@@ -20,6 +20,7 @@ function node(i){
  <span>${name}<small>${outline[i].length} lessons · ${done(i)}/${counts[i]} topics</small></span>${icon('arrow')}</a>`
 }
 function roadmap(){
+ $('#planLink').innerHTML=icon('calendar')+(config?'My timetable':'Plan my schedule')
  const current=state.read??state.last??0
  const next=pct(current)===100?sequence.find(i=>pct(i)<100)??0:current
  $('#start').onclick=()=>location.hash=url(next,resumeAt(next))

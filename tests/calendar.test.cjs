@@ -1,0 +1,22 @@
+// Run with node tests/calendar.test.cjs from the project root.
+const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
+const {runInNewContext} = require('node:vm')
+const {makePlan,timeOf}=runInNewContext(
+  ['timetable.js','calendar.js'].map(file=>readFileSync(file,'utf8')).join('\n') +
+  '\n;({makePlan,timeOf})', {localStorage:{getItem:()=>null}, sessionStorage:{}})
+const original=makePlan({start:'2025-02-07',week:[0,1,2,3,4,5,6]})
+const on=date=>original.get(Date.parse(date))
+assert.equal(original.size,328)
+assert.equal(on('2025-03-08').length,0)
+assert.equal(on('2025-08-29').length,0)
+assert.equal(on('2025-10-01')[1].title,'Parsing')
+assert.equal(on('2025-12-31').length,3)
+assert.equal(on('2025-11-24')[0].title,'Test 7 · Round 9')
+const compressed=makePlan({start:'2028-02-28',finish:'2028-12-30',week:[1,2,3,4,5]})
+assert(compressed.has(Date.parse('2028-02-29')))
+assert(!compressed.has(Date.parse('2028-03-04')))
+const all=plan=>[...plan.values()].flat()
+assert.equal(all(original).length,376)
+assert.equal(timeOf(all(original)),35352)
+assert.deepEqual(all(original),all(compressed))

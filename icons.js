@@ -26,3 +26,4 @@ Object.assign(paths,{
  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5',
  list:'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5'
 })
+paths.calendar='M3 5h18v16H3zM3 10h18M8 2v6m8-6v6M7 14h3m4 0h3M7 17h3'

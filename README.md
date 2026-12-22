@@ -27,3 +27,9 @@ The default study path branches into programming and data, computer systems, and
 Each of the 57 study groups has one worked example in lessons.js. Each entry is a prompt followed by three pairs of display text and explanation, separated by pipes. The navigator in learn.js uses the same indices as syllabus.js. A lesson URL such as #lesson-3-4 opens trees and heaps directly.
 
 The last lesson, walkthrough steps and scratch work are saved in this browser. Only explicit checklist changes count toward syllabus completion. Worked examples illustrate selected concepts from each group and do not cover every checklist item individually.
+
+## Personal preparation calendar
+
+Open #calendar to choose a start date, study weekdays and an optional deadline. The template in timetable.js models February 7 through December 31 of a non-leap year. The invalid September 31 entry is treated as October 1. March 8 and August 29 are catch-up days. Topic minutes are split across their original days, preserving simultaneous tasks and all nine review rounds.
+
+An earlier deadline maps multiple template days onto the same study date without removing work. Untimed tasks are excluded from workload estimates. Checklist IDs follow the original tasks when a plan changes. Calendar settings and completion are stored locally. The ICS export is a snapshot of all scheduled tasks with one all-day event per active date.

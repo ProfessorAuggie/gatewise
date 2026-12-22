@@ -1,0 +1,73 @@
+#planLink{font-size:14px;margin-left:8px}
+.copy>.row,.planTop,.planTop>.row{flex-wrap:wrap}
+.planTop,.planner,.dateFields,.week,.jumps{display:flex;justify-content:space-between;gap:16px}
+.planTop{align-items:center;margin:32px 0 24px}
+#setup{max-width:710px;margin:36px auto;padding:clamp(18px,4vw,38px);background:var(--surface);border:1px solid var(--rule);box-shadow:var(--shadow);border-radius:18px}
+#setup h2,.planTop h2{font-size:clamp(23px,3vw,30px);line-height:1.2;margin:8px 0 12px}
+.dateFields{margin:24px 0}
+.dateFields label,legend{font-weight:650;font-size:14px}
+.dateFields label{flex:1;min-width:0}
+.dateFields span,.fine{font-size:13px;font-weight:450;color:var(--quiet)}
+.dateFields input{display:block;width:100%;height:44px;padding:8px 12px;border-radius:8px;background:var(--page);border:1px solid var(--border);margin-top:8px;min-width:0}
+fieldset,legend{margin:0;padding:0;border:0;min-width:0}
+.week{margin:10px 0 15px;gap:6px}
+.week label{flex:1;position:relative}
+.week input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.week span{display:block;text-align:center;padding:10px 0;font-size:14px;color:var(--quiet);border:1px solid var(--border);border-radius:8px}
+.week input:checked+span{text-decoration:none;background:var(--accent);border-color:var(--brand);color:var(--brand);font-weight:700}
+.week input:focus-visible+span{outline:2px solid var(--brand)}
+#estimate{background:var(--pale);padding:16px;border-radius:10px;margin:20px 0;font-size:14px}
+#estimate p{margin-top:4px}
+#estimate strong+strong,#estimate p+strong{display:block;margin-top:10px}
+#setup details{font-size:14px;border:0;margin-top:12px;padding-bottom:0}
+#setup button:disabled{opacity:.5;cursor:default}
+.planner{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+.month>.row{justify-content:center}
+.month h3{margin:0 auto;font-size:20px}
+.month .tool{font-size:24px}
+.dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;margin:20px 0 15px}
+.dates b,.legend{font-size:12px;color:var(--quiet)}
+.dates button{padding:10px 0 6px;display:grid;gap:5px;place-items:center;border:1px solid transparent;line-height:1.2;color:var(--quiet);font-weight:500;border-radius:9px}
+.dates .busy{color:var(--ink);background:var(--page);font-weight:650}
+.dates button:hover{border-color:var(--brand)}
+.dates button[aria-pressed=true]{border-color:var(--brand);background:var(--accent);color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.dots,.legend{display:flex;align-items:center;justify-content:center}
+.legend{gap:20px}
+.dots{height:12px;font-size:12px;gap:3px;color:var(--mint)}
+.planner i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--brand)}
+.planner .Revision{background:var(--mint)}
+.planner .Test{background:#e48a31}
+#agenda h3{font-size:21px}
+#agenda p,.task small{font-size:14px}
+.task,.nextDate{border-top:1px solid var(--rule);padding-top:16px;margin-top:16px}
+.task label{font-weight:660}
+.task small{margin:5px 0 6px 32px}
+.task button,.task a{margin-left:32px;color:var(--brand);font-size:13px}
+.nextDate,.jumps{justify-content:space-between;font-size:13px;color:var(--brand)}
+.jumps{max-width:510px;margin:20px auto;gap:8px}
+.planner+.jumps+p{text-align:center}
+@media(max-width:1170px){nav button{padding-inline:9px}.hub{display:none}}
+@media(max-width:990px){nav button svg{display:none}.copy>.row{max-width:410px}#planLink{margin:5px 0}}
+@media(max-width:850px){
+ .bar{display:flex;height:auto;flex-wrap:wrap;padding:12px 0 9px}
+ nav{order:3;width:100%;justify-content:space-between}
+ .planner{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:620px){
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+ nav button{font-size:13px;justify-content:center;padding:6px 2px;min-height:34px}
+ .dateFields{flex-direction:column}
+ .week span{font-size:12px}
+ .week{gap:3px}
+ #setup{margin:20px auto}
+ .planTop{margin:22px 0 16px}
+ .month h3{font-size:15px;text-align:center}
+ .month{padding:12px}
+ .month .tool{width:30px}
+ .dates{gap:3px}
+ .dates button{padding:6px 0 4px}
+ .legend,.month>.row{gap:6px}
+ .legend{justify-content:space-evenly}
+ .jumps button{font-size:12px}
+ .copy>.row{max-width:340px}
+}
