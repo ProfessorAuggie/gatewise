@@ -86,16 +86,120 @@ blocks.forEach((rows,c)=>rows.forEach(([a,b=a,title,minutes,j,subject=courses[c]
 rounds.forEach((rows,r)=>rows.forEach(([date,c,n,end=date])=>{
  schedule(date,end,{c,title:(n<0?'Test ':'Revision ')+Math.abs(n)+' · Round '+(r+1),type:n<0?'Test':'Revision',subject:courses[c][1]})
 }))
-function makePlan({start,week,finish}){
- const dates=[]
- const limit=finish?Date.parse(finish):Infinity
- for(let d=Date.parse(start);d<=limit&&dates.length<duration;d+=dayMs){
-  if(week.includes(new Date(d).getUTCDay()))dates.push(d)
+
+const plans={
+ revision:{name:'1 month · Revision',days:31,load:'8–9 hours daily',about:'For students who have covered the syllabus once. Daily topic review, mock tests and error analysis.'},
+ intensive:{name:'3 months · Intensive',days:92,load:'7 hours daily',about:'For students with core CS basics. Focus on concepts, previous papers and weekly topic tests.'},
+ structured:{name:'6 months · Structured',days:184,load:'5 hours daily',about:'Build foundations in stages, revisit earlier subjects and finish with two revision rounds. Allow longer weekends.'},
+ original:{name:'Vaibhav Kushwaha’s original timetable',days:328,load:'Variable hours by topic',about:'Detailed topic timings and nine revision and test rounds. Ends before the final 37 days of exam preparation.'},
+ annual:{name:'Complete 1-year preparation plan',days:365,load:'3–4 hours weekdays · 6 hours weekends',about:'Monthly subject goals, three revision rounds and a daily mock phase through the final month.'}
+}
+const reviewSubjects={
+ 'Maths':[0],'Discrete maths':[0],'Data structures':[3],'Digital logic':[1],
+ 'Algorithms, COA':[4,2],'Operating systems':[7],'TOC, compiler':[5,6],
+ 'Data structures, algorithms':[3,4],'OS, COA':[7,2],'DBMS, TOC':[8,5]
+}
+// Repeat a lesson across a long block, or cover adjacent lessons together in a short block.
+function lessonSlice(codes,index,size){
+ const refs=codes?codes.split(' '):[]
+ const start=Math.floor(index*refs.length/size)
+ return refs.slice(start,Math.max(start+1,Math.floor((index+1)*refs.length/size)))
+}
+function buildDays(plan){
+ const result=[]
+ for(const [size,focus,assessment,codes] of schedules[plan].rows){
+  for(let k=0;k<size;k++){
+   const n=result.length, tasks=[]
+   result.push(tasks)
+   const add=(id,title,type,minutes=0,extra={})=>tasks.push({id:n+'-'+id,title,type,minutes,group:n===plans[plan].days-1?'Final day':focus.split(' + ')[0],...extra})
+   if(n===plans[plan].days-1){
+    add('notes','Read short notes and the error log only','Revision')
+    add('id','Check admit card and ID','Revision')
+    add('sleep','Sleep early','Revision')
+    continue
+   }
+   const weekly=(k+1)%7===0
+   const mock=focus.includes('full mock')||focus.startsWith('Full mock')||assessment==='Daily full mock'||
+    (assessment==='1 full mock a week'&&weekly)||
+    (assessment.includes('2 full mocks')&&(k===0||k===Math.floor(size/2)))
+   const sectional=assessment==='2 sectionals'?k===3||k===6:
+    /^(Maths test|Sectional)$/.test(assessment)?k===size-1:
+    /^(Topic tests|Sectional tests)/.test(assessment)&&weekly
+   const revision=plan==='revision'
+   const links=lessonSlice(codes,k,size)
+   const [study,practice,review]=({revision:[120,0,0],intensive:[210,150,60],structured:[150,90,60],annual:[120,60,30]})[plan]
+   const finalWeek=n>=plans[plan].days-6
+   const refs=links.map(code=>[Number(code[0]),Number(code[1])])
+   const chapter=refs.map(([i,j])=>subjects[i][j+2].split('|')[0]).join(' + ')
+   const all=focus.includes('all subjects')
+   const subject=all&&size>1?Math.floor(k*11/size):refs[0]?.[0]
+   if(!focus.startsWith('Full mock')){
+    const startOfLesson=k===0||links[0]!==lessonSlice(codes,k-1,size)[0]
+    const activity=startOfLesson?'Learn':(k===size-1||links[0]!==lessonSlice(codes,k+1,size)[0])?'Self-test':'Practise'
+    const title=revision?focus.split(' + ')[0]:chapter?activity+' · '+chapter:all&&subject!==undefined?subjects[subject][0]+' · short notes':focus
+    const minutes=finalWeek?0:revision?120:mock?60:study
+    add('learn',title,revision||!codes?'Revision':'Study',minutes,{refs,subject})
+    if(codes||focus.includes('PYQ')){
+     add('pyq','Solve previous-year questions on today’s topics','Study',revision||mock?0:practice,{papers:true})
+     if(codes)add('sheet','Update your one-page subject notes','Revision')
+    }
+   }
+   if(mock){
+    add('mock','Full mock','Test',180,{papers:true})
+    add('analysis','Review wrong and guessed answers, log errors and revisit weak topics','Revision',150)
+   }
+   if(sectional)add('test',assessment==='Maths test'?'Maths test':'Sectional test','Test',0,{subject,papers:true})
+   if(!mock&&!revision&&!finalWeek){
+    const prior=reviewSubjects[assessment]
+    add('review',prior?'Revise '+assessment:'Recall earlier topics and review mistakes','Revision',plan==='intensive'&&n%2===0?review-30:review,{subject:prior?.[k%prior.length]})
+   }
+   if(!finalWeek){
+    if(n%2===0)add('apt','General Aptitude practice','Study',30,{subject:10,refs:[[10,(n/2)%4]]})
+    else if(revision)add('formula','Formula recall','Revision',30)
+   }
+  }
  }
+ return result
+}
+function makePlan({plan='original',start,week,finish,exam,mode='start'}){
+ const dates=[],length=plans[plan].days,original=plan==='original'
+ const back=mode==='exam'
+ const anchor=back?Date.parse(exam)-(original?38:1)*dayMs:Date.parse(start)
+ const limit=!back&&finish?Date.parse(finish):Infinity
+ if(!week.some(n=>Number.isInteger(n)&&n>=0&&n<7)||!Number.isFinite(anchor))return new Map()
+ for(let d=anchor;d<=limit&&dates.length<length;d+=(back?-1:1)*dayMs){
+  // Exam eve always has its own light checklist, even if it is a rest day.
+  if((back&&!original&&d===anchor)||week.includes(new Date(d).getUTCDay()))dates.push(d)
+ }
+ if(back)dates.reverse()
+ if(!dates.length)return new Map()
  const days=new Map(dates.map(d=>[d,[]]))
- template.forEach((tasks,n)=>{
-  const date=dates[Math.floor(n*dates.length/duration)]
-  tasks.forEach((task,k)=>days.get(date)?.push({...task,id:n+'-'+k}))
+ const source=original?template:buildDays(plan)
+ source.forEach((tasks,n)=>{
+  // Keep the last day free of combined study sessions.
+  const slot=original?Math.floor(n*dates.length/length):Math.floor(n*(dates.length-1)/(length-1))
+  const date=dates[slot]
+  const weekend=[0,6].includes(new Date(date).getUTCDay())
+  for(const [k,task] of tasks.entries()){
+   if(original){
+    days.get(date).push({...task,id:n+'-'+k})
+    continue
+   }
+   // Allocate weekend practice within the annual plan's six-hour target.
+   const extra=plan==='annual'&&weekend&&task.id.endsWith('-pyq')&&task.minutes
+     ?Math.max(0,360-tasks.reduce((sum,t)=>sum+t.minutes,0)):0
+   days.get(date).push({...task,minutes:task.minutes+extra})
+  }
  })
+ if(!original){
+  dates.forEach((d,i)=>{
+   if(i===dates.length-1)return
+   const weekday=new Date(d).getUTCDay()
+   const nextSunday=d+((7-weekday)%7)*dayMs
+   if(dates[i+1]>nextSunday){
+    days.get(d).push({id:'weekly-'+i,title:'Reread the weekly error log',type:'Revision',group:'Weekly review',minutes:0})
+   }
+  })
+ }
  return days
 }

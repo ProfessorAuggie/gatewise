@@ -30,6 +30,10 @@ The last lesson, walkthrough steps and scratch work are saved in this browser. O
 
 ## Personal preparation calendar
 
-Open #calendar to choose a start date, study weekdays and an optional deadline. The template in timetable.js models February 7 through December 31 of a non-leap year. The invalid September 31 entry is treated as October 1. March 8 and August 29 are catch-up days. Topic minutes are split across their original days, preserving simultaneous tasks and all nine review rounds.
+Open `#calendar` to choose 31 days of revision, 92 days of intensive study, 184 days of structured preparation or one of two annual plans. Vaibhav Kushwaha’s original covers 328 days with nine revision and test rounds. The complete annual template covers 365 days. Existing calendars without a plan ID use the original template.
 
-An earlier deadline maps multiple template days onto the same study date without removing work. Untimed tasks are excluded from workload estimates. Checklist IDs follow the original tasks when a plan changes. Calendar settings and completion are stored locally. The ICS export is a snapshot of all scheduled tasks with one all-day event per active date.
+Start from a selected date or schedule backwards from an exam. The four new templates finish with a light checklist on exam eve even when that weekday is normally excluded. The original leaves at least 37 days clear before the exam. Forward scheduling can combine days to meet a deadline. Daily estimates exclude untimed tasks and assume 2½ hours per full mock analysis.
+
+The original February 7 to December 31 schedule uses October 1 for the invalid September 31 entry. March 8 and August 29 are catch-up days. The four newer templates are in schedules.js, with each document row mapped to its length and related lessons. Dated assignments take precedence over general guidance. When two mocks are listed in a five-day block, the first and third days are used. Mock tasks link to past papers.
+
+Settings and checklists are saved per plan in this browser. The ICS export is a snapshot with one all-day event per active date. Run `node tests/calendar.test.cjs` to verify all five schedules.

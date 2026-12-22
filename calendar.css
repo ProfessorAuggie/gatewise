@@ -71,3 +71,34 @@ fieldset,legend{margin:0;padding:0;border:0;min-width:0}
  .jumps button{font-size:12px}
  .copy>.row{max-width:340px}
 }
+.chooser{max-width:910px;margin:42px auto}
+.chooser h2{font-size:clamp(26px,3vw,36px);margin:6px 0}
+.planCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:25px 0}
+.planCard{display:flex;align-items:flex-start;flex-direction:column;text-align:left;border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--rule);padding:24px;background:var(--surface);gap:7px}
+.planCard:hover,.planCard:focus-visible{border-color:var(--brand)}
+.planCard strong{font-size:21px;letter-spacing:-.04em;line-height:1.25;margin-top:8px}
+.planCard .tag,.current{padding:4px 10px;color:var(--body);background:var(--page);border-radius:20px;font-size:12px}
+.planCard .load,.current{color:var(--mint);font-size:14px}
+.planCard .explain{color:var(--body);font-size:14px;font-weight:450;margin-bottom:12px}
+.planCard .action,.backLink{font-size:14px;color:var(--brand);margin-top:auto}
+.chooser .fine{margin-top:20px}
+.anchorMode{display:flex;background:var(--page);padding:5px;border-radius:10px;margin-top:22px;gap:5px}
+.anchorMode label{flex:1;display:flex;gap:8px;align-items:center;justify-content:center;border-radius:7px;padding:10px 8px;font-weight:630;font-size:14px;line-height:1.3;color:var(--body)}
+.anchorMode label:has(:checked){background:var(--accent);color:var(--brand)}
+.anchorMode input{accent-color:var(--brand);margin:0}
+#estimate details{margin:0;padding-top:8px}
+#estimate ul{max-height:220px;overflow:auto;padding-left:18px}
+#estimate li{padding-bottom:7px}
+#setup>details{margin:0 0 18px;padding-top:0}
+#learn details ul{font-size:14px;color:var(--body)}
+.taskLinks{display:flex;gap:6px 15px;margin-left:32px;flex-wrap:wrap}
+.taskLinks a,.taskLinks button{margin:0}
+@media(max-width:670px){
+ .chooser{margin:23px auto}
+ .planCards{grid-template-columns:1fr;gap:12px;margin:16px 0}
+ .planCard{padding:17px;gap:5px}
+ .planCard strong{font-size:19px}
+ .planCard .explain{margin-bottom:5px}
+ .anchorMode label{font-size:13px}
+ .planTop>.row{gap:6px}
+}
