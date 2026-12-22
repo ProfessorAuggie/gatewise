@@ -47,3 +47,11 @@ Start from a selected date or schedule backwards from an exam. The four new temp
 The original February 7 to December 31 schedule uses October 1 for the invalid September 31 entry. March 8 and August 29 are catch-up days. The four newer templates are in schedules.js, with each document row mapped to its length and related lessons. Dated assignments take precedence over general guidance. When two mocks are listed in a five-day block, the first and third days are used. Mock tasks link to past papers.
 
 Settings and checklists are saved per plan in this browser. The ICS export is a snapshot with one all-day event per active date. Run `node tests/calendar.test.cjs` to verify all five schedules.
+
+## Subject flowcharts
+
+Choose any subject on the study path to explore its topic graph. Each chart uses a stable route such as `#flow-3` for Programming and Data Structures. The same chart is available from its syllabus dialog and lesson breadcrumb. Start learning and Resume lesson still go directly to the relevant lesson.
+
+Hover, focus or long-press a topic to highlight earlier concepts. Tap or click to open its practice drawer. Drag or use arrow keys to move, pinch or use + and − to zoom, and press 0 to fit. Topic checks share the lesson and syllabus progress keys. Random practice chooses from unfinished topics first and uses the associated lesson exercise.
+
+The connections are suggested study sequences. When changing the syllabus, update the subject rows in flow.js and run `npm test` to check topic coverage, node spacing and dependency order.

@@ -16,7 +16,7 @@ function resumeAt(i){
 function node(i){
  const name=subjects[i][0]
  const symbol=({0:'sigma',6:'layers',10:'bulb'})[i]||subjects[i][1]
- return `<a href="${url(i,resumeAt(i))}" class="node ${pct(i)===100?'complete':''}">
+ return `<a href="#flow-${i}" class="node ${pct(i)===100?'complete':''}">
  <span class="tile">${icon(symbol)}</span>
  <span>${name}<small>${outline[i].length} lessons · ${done(i)}/${counts[i]} topics</small></span>${icon('arrow')}</a>`
 }
@@ -28,7 +28,7 @@ function roadmap(){
  $('#start').innerHTML=(state.read!=null?'Resume lesson':'Start learning')+icon('arrow')
  $('#stats').textContent='11 subjects · 57 guided lessons · 156 syllabus topics'
  $('#learn').innerHTML=`<div class="mapHeading"><h2>Study path</h2><a href="#syllabus" class="row">Browse syllabus ${icon('arrow')}</a></div>
- <p>Start with mathematics, then follow any branch. Practise aptitude alongside your core subjects.</p>
+ <p>Choose a subject to explore its topic flowchart. Study aptitude alongside any branch.</p>
  <div class="map">
  <div class="roots"><div><div class="stage">Foundation</div>${node(0)}</div>
  <div><div class="stage">Alongside your studies</div>${node(10)}</div></div>
@@ -48,7 +48,7 @@ function lessonPage(i,j){
  state.read=i
  if(changed)localStorage.gategrid=JSON.stringify(state)
  const list=rows.map((_,m)=>`<a href="${url(i,m)}" ${m===j?'aria-current="step"':''}><b>${finished(i,m)?'✓':m+1}</b>${note(i,m)[0]}</a>`).join('')
- $('#learn').innerHTML=`<div class="crumb"><a href="#path">Study path</a> / ${subjects[i][0]}</div>
+ $('#learn').innerHTML=`<div class="crumb"><a href="#path">Study path</a> / <a href="#flow-${i}" class="row">${icon('tree')} ${subjects[i][0]} flowchart</a></div>
  <div class="classroom"><aside>
  <div class="stage">${label(i)}</div><h3>${subjects[i][0]}</h3>
  <div id="courseProgress"></div><div class="course">${list}</div>

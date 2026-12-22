@@ -53,6 +53,7 @@ function groupMatches(i,j){
  return [note(i,j)[0],...outline[i][j]].some(matches)
 }
 function render(){
+ disposeFlow()
  $('nav').innerHTML=[4,5,0,1,2,3].map(n=>`<button ${page===n?'aria-current="page"':''} onclick="location.hash='${routes[n]}'">${icon(['book','Practice','layers','Bookmarks','tree','calendar'][n])}${pages[n]}</button>`).join('')
  const completed=subjects.reduce((sum,_,i)=>sum+done(i),0)
  const list=localStorage.gategridLayout==='list'
@@ -64,11 +65,14 @@ function render(){
  $('#start').innerHTML=(completed===total?'Review subjects':completed?'Continue learning':'Start learning')+icon('arrow')
  const learning=page>=4
  const lesson=location.hash.match(/^#lesson-(\d+)-(\d+)$/)
+ const match=location.hash.match(/^#flow-(\d+)$/)
+ const flow=match&&flowRows[+match[1]]?Number(match[1]):null
  const inside=learning&&lesson&&!!examples[+lesson[1]]?.[+lesson[2]]
- $('#hero').hidden=page!==4||inside
+ $('#hero').hidden=page!==4||inside||flow!==null
  $('#learn').hidden=!learning
  $('.toolbar').hidden=$('#grid').hidden=learning
  if(page===5)return calendar()
+ if(flow!==null)return flowPage(flow)
  if(learning){
    if(inside)lessonPage(+lesson[1],+lesson[2])
    else roadmap()
@@ -118,7 +122,7 @@ function study(i,resume=false){
  <div class="recall"><strong>Quick check</strong><br>${prompt}<details><summary>Show solution</summary>${answer}</details></div>
  </details>`
  }).join('')
- show(label(i),subjects[i][0],`<div id="status"></div>${groups}<button class="primary" onclick="quiz(${i})">Practice this subject ${icon('arrow')}</button>`)
+ show(label(i),subjects[i][0],`<div id="status"></div><a class="lessonLink row" href="#flow-${i}">${icon('tree')} Subject flowchart ${icon('arrow')}</a>${groups}<button class="primary" onclick="quiz(${i})">Practice this subject ${icon('arrow')}</button>`)
  statusBar(i)
 }
 function statusBar(i){
