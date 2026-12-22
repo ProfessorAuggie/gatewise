@@ -2,22 +2,45 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gatewise · GATE CSE 2027</title>
-<meta name="description" content="Track the GATE 2027 CS and General Aptitude syllabi, review key concepts and practise with official past papers.">
-<link rel="icon" href="mark.svg">
-<script>document.documentElement.dataset.theme=localStorage.gatewiseTheme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
+<title>GateGrid — GATE CSE Preparation Platform</title>
+<meta name="description" content="Master GATE Computer Science with structured learning roadmaps, syllabus coverage and progress tracking.">
+<meta name="application-name" content="GateGrid">
+<meta name="apple-mobile-web-app-title" content="GateGrid">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6fe">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1023">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GateGrid">
+<meta property="og:title" content="GateGrid — GATE CSE Preparation Platform">
+<meta property="og:description" content="Master GATE Computer Science with structured learning roadmaps, syllabus coverage and progress tracking.">
+<meta property="og:image" content="share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GateGrid — Your preparation. Connected.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GateGrid — GATE CSE Preparation Platform">
+<meta name="twitter:description" content="Master GATE Computer Science with structured learning roadmaps, syllabus coverage and progress tracking.">
+<meta name="twitter:image" content="share.png">
+<meta name="twitter:image:alt" content="GateGrid — Your preparation. Connected.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="mark.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="storage.js"></script>
+<script>document.documentElement.dataset.theme=localStorage.gategridTheme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="learn.css"><link rel="stylesheet" href="calendar.css"></head>
 <body>
 <header><div class="wrap bar">
-<a href="#path" class="brand"><img src="mark.svg" width="34" height="34" alt="">Gatewise</a>
+<a href="#path" class="brand"><img src="mark.svg" width="34" height="34" alt="">GateGrid</a>
 <nav aria-label="Primary"></nav>
 <div class="row end"><a class="hub" href="https://algohub-auggie.vercel.app/" target="_blank" rel="noopener">AlgoHub<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M6 5h13v13"/></svg></a><button id="theme" class="tool"></button></div>
 </div></header>
 <main class="wrap">
 <section id="hero">
 <div class="copy">
-<h1>GATE CSE <span>2027<svg viewBox="0 0 120 9" aria-hidden="true"><path d="M1 7Q40 -3 117 4Q122 6 115 7Q59 4 3 9Z"/></svg></span></h1>
+<h1>GATE <span>CSE<svg viewBox="0 0 120 9" aria-hidden="true"><path d="M1 7Q40 -3 117 4Q122 6 115 7Q59 4 3 9Z"/></svg></span></h1>
+<p class="tagline">Your preparation. Connected.</p>
 <p id="stats"></p>
 <div class="row"><button class="primary" id="start"></button><button class="ghost" id="source" onclick="sources()">Official syllabus</button><a id="planLink" class="row" href="#calendar"></a></div></div>
 <button id="progress" onclick="overview()"></button>
@@ -28,8 +51,7 @@
 <div id="views" class="row" role="group" aria-label="Subject layout"></div>
 </div></div>
 <div id="grid"></div>
-<footer>Independent study resource · Progress saved in this browser <a href="https://gate2027.iitm.ac.in/exam_papers_and_syllabus" target="_blank" rel="noopener">GATE 2027 · IIT Madras<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M6 5h13v13"/></svg></a></footer>
-</main>
+<footer>GateGrid · Independent study resource · Progress saved in this browser <button onclick="sources()">Official references</button></footer></main>
 <dialog aria-labelledby="dialogTitle"><div class="row top"><div id="tag"></div><button aria-label="Close" onclick="modal.close()" id="close"></button></div><div id="body"></div></dialog>
-<script src="data.js"></script><script src="syllabus.js"></script><script src="icons.js"></script><script src="recall.js"></script><script src="lessons.js"></script><script src="learn.js"></script><script src="schedules.js"></script><script src="timetable.js"></script><script src="calendar.js"></script><script src="app.js"></script>
+<script src="exam.js"></script><script src="data.js"></script><script src="syllabus.js"></script><script src="icons.js"></script><script src="recall.js"></script><script src="lessons.js"></script><script src="learn.js"></script><script src="schedules.js"></script><script src="timetable.js"></script><script src="calendar.js"></script><script src="app.js"></script>
 </body></html>

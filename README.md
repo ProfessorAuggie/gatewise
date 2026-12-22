@@ -1,4 +1,6 @@
-# Gatewise · GATE CSE 2027
+# GateGrid — GATE CSE Preparation Platform
+
+**Your preparation. Connected.**
 
 A browser-based study tracker for the ten CS sections and General Aptitude. The site groups the syllabus into 156 checklist items with 57 revision notes and self-checks, 33 original quiz questions and links to six past papers and answer keys. Progress, quiz scores and saved subjects are local to the current browser and site origin.
 
@@ -8,11 +10,19 @@ A browser-based study tracker for the ten CS sections and General Aptitude. The 
 - [General Aptitude syllabus](https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/GA_GATE2027_Syllabus.pdf)
 - [Official past paper archive](https://gate2027.iitm.ac.in/download)
 
-Gatewise is independent. Topic groupings, counts, notes, checks and quizzes are editorial. The linked PDFs are authoritative.
+GateGrid is independent. Topic groupings, counts, notes, checks and quizzes are editorial. The linked PDFs are authoritative.
 
 ## Run and deploy
 
-Run `python3 -m http.server 3000` and visit http://localhost:3000. On Vercel, import the repository using **Other**, the root directory and no build command. No environment variables or dependencies are needed.
+The browser app uses plain JavaScript and has no runtime dependencies. Use Node.js 22 or 24 and run `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. Preview with `python3 -m http.server 3000 --directory dist` at http://localhost:3000.
+
+Vercel uses the repository root, the **Other** preset and the build and output settings in vercel.json. For absolute social image URLs, the build uses SITE_URL (a full origin such as https://example.org), then VERCEL_PROJECT_PRODUCTION_URL or VERCEL_URL. Without a deployment hostname the image stays relative.
+
+Keep the existing site origin for returning students. On first load, storage.js copies prior progress, themes, layout preferences, active timetables and archived plans to the new namespace. Existing new values take precedence. Scratch work retains the same keys. Browser storage cannot migrate automatically between domains.
+
+## Updating the syllabus
+
+The exam.js configuration identifies the verified syllabus year, organizing institute and individual official URLs. Before selecting another edition, compare both official syllabi, update the learning content and plan any index migrations. Add the verified record, change syllabusYear and update the source list above. An unknown edition displays an unavailable notice. A student's calendar date never selects an authority. Keep the separately labelled past-paper archive and its original session and year mappings when adding new papers.
 
 ## Editing
 

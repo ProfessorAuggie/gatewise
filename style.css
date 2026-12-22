@@ -191,3 +191,8 @@ nav button{font-size:12px;padding:7px 5px}
 .list .meta{font-size:12px}
 .list .track{height:3px;margin-top:4px}
 }
+.tagline{color:var(--body);font-size:18px;font-weight:620;letter-spacing:-.025em;margin-top:14px}
+.tagline+#stats{margin-top:4px;font-size:14px}
+.edition,footer button{font-size:13px;color:var(--brand);letter-spacing:normal}
+.edition{margin-top:4px;gap:5px}
+.edition svg{width:14px;height:14px}

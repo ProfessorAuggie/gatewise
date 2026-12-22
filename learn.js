@@ -1,4 +1,5 @@
 // The sequence is an optional study plan, independent of official section numbering.
+/** @type {Array<[string, number[]]>} */
 const tracks=[
  ['Programming & data',[3,4,8]],
  ['Computer systems',[1,2,7,9]],
@@ -45,7 +46,7 @@ function lessonPage(i,j){
  state.place??={}
  state.place[i]=j
  state.read=i
- if(changed)localStorage.gatewise=JSON.stringify(state)
+ if(changed)localStorage.gategrid=JSON.stringify(state)
  const list=rows.map((_,m)=>`<a href="${url(i,m)}" ${m===j?'aria-current="step"':''}><b>${finished(i,m)?'✓':m+1}</b>${note(i,m)[0]}</a>`).join('')
  $('#learn').innerHTML=`<div class="crumb"><a href="#path">Study path</a> / ${subjects[i][0]}</div>
  <div class="classroom"><aside>
@@ -79,7 +80,7 @@ function courseStatus(i){
 function learned(box,i,j,k){
  state[key(i,j,k)]=box.checked
  state.last=i
- localStorage.gatewise=JSON.stringify(state)
+ localStorage.gategrid=JSON.stringify(state)
  $('.course [aria-current] b').textContent=finished(i,j)?'✓':j+1
  courseStatus(i)
 }
@@ -87,7 +88,7 @@ function trace(i,j,n){
  const data=examples[i][j].split('|')
  state.step??={}
  state.step[i+'-'+j]=n
- localStorage.gatewise=JSON.stringify(state)
+ localStorage.gategrid=JSON.stringify(state)
  $('#steps').innerHTML=[0,1,2].map(m=>`<button class="${m===n?'now':m<n?'past':''}" onclick="trace(${i},${j},${m})" aria-label="Step ${m+1}" aria-current="${m===n?'step':'false'}"><small>Step ${m+1}</small>${m<=n?data[1+2*m]:'…'}</button>`).join('')
  $('#reason').textContent=data[2+2*n]
  $('#prev').disabled=n===0

@@ -1,5 +1,4 @@
 const $=s=>document.querySelector(s),modal=$('dialog'),content=$('#body'),search=$('input'),filter=$('select')
-const site='https://gate2027.iitm.ac.in'
 const pages=['Syllabus','Practice','Past papers','Saved','Study path','Calendar'],routes=['syllabus','practice','papers','saved','path','calendar']
 const root=document.documentElement
 function theme(){
@@ -9,15 +8,15 @@ function theme(){
  $('#theme').setAttribute('aria-label',$('#theme').title)
 }
 $('#theme').onclick=()=>{
- localStorage.gatewiseTheme=root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'
+ localStorage.gategridTheme=root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'
  theme()
 }
 theme()
 function layout(name){
- localStorage.gatewiseLayout=name
+ localStorage.gategridLayout=name
  render()
 }
-const state=JSON.parse(localStorage.gatewise||'{}')
+const state=JSON.parse(localStorage.gategrid||'{}')
 const counts=outline.map(rows=>rows.flat().length),total=counts.reduce((a,b)=>a+b)
 const key=(i,j,k)=>'item-'+i+'-'+j+'-'+k
 const label=i=>i===10?'General aptitude':'Section '+String(i+1).padStart(2,'0')
@@ -33,7 +32,7 @@ outline.forEach((rows,i)=>rows.forEach((row,j)=>{
  }
 }))
 function save(){
- localStorage.gatewise=JSON.stringify(state)
+ localStorage.gategrid=JSON.stringify(state)
  render()
 }
 function bookmark(i){
@@ -56,7 +55,7 @@ function groupMatches(i,j){
 function render(){
  $('nav').innerHTML=[4,5,0,1,2,3].map(n=>`<button ${page===n?'aria-current="page"':''} onclick="location.hash='${routes[n]}'">${icon(['book','Practice','layers','Bookmarks','tree','calendar'][n])}${pages[n]}</button>`).join('')
  const completed=subjects.reduce((sum,_,i)=>sum+done(i),0)
- const list=localStorage.gatewiseLayout==='list'
+ const list=localStorage.gategridLayout==='list'
  $('#grid').classList.toggle('list',list&&page!==2)
  $('#views').innerHTML=['Grid','List'].map((view,i)=>`<button title="${view} view" aria-label="${view} view" aria-pressed="${list===Boolean(i)}" onclick="layout('${view.toLowerCase()}')">${icon(i?'list':'Subjects')}</button>`).join('')
  const percentage=completed===0?0:Math.max(1,Math.floor(100*completed/total))
@@ -86,6 +85,7 @@ function render(){
  return matches(subjects[i][0])||matches(summaries[i])||outline[i].some((_,j)=>groupMatches(i,j))
  })
  $('h2').innerHTML=(page===0?(search.value||filter.value?'Subjects':'All subjects'):['','Practice quizzes','','Saved subjects'][page])+' <span class="count">'+ids.length+'</span>'
+ if(page===0&&syllabusSource)$('h2').insertAdjacentHTML('beforeend',`<button class="edition" onclick="sources()">GATE ${syllabusYear} syllabus ${icon('external')}</button>`)
  $('#grid').innerHTML=ids.map(i=>{
  const [name,symbol]=subjects[i],saved=!!state['b'+i]
  return `<article class="subject">
@@ -137,18 +137,19 @@ function overview(){
 }
 const link=(url,name)=>`<a class="row" target="_blank" rel="noopener" href="${url}">${name} ${icon('external')}</a>`
 function sources(){
- show('IIT Madras · GATE 2027','Official syllabus',`<p>Read the original syllabi from the organizing institute. Gatewise groups the listed material into ${total} checklist items. The revision notes and practice quizzes are independent study aids.</p>
- ${['CS','GA'].map((code,i)=>'<div class="link">'+link(site+'/static/doc/GATE2027_Syllabus/'+code+'_GATE2027_Syllabus.pdf',i?'General Aptitude (PDF)':'Computer Science and Information Technology (PDF)')+'</div>').join('')}
- <div class="link">${link(site+'/exam_papers_and_syllabus','All GATE 2027 test papers and syllabi')}</div>`)
+ if(!syllabusSource)return show('GateGrid','Official syllabus','<p>No verified syllabus references are configured for this edition.</p>')
+ const {institute,index,cs,ga}=syllabusSource
+ show(institute+' · GATE '+syllabusYear,'Official syllabus',`<p>GateGrid groups this edition into ${total} checklist items. Notes and quizzes are independent study aids. Check the official syllabus for your exam cycle.</p>
+ <div class="link">${link(cs,'Computer Science and Information Technology (PDF)')}</div>
+ <div class="link">${link(ga,'General Aptitude (PDF)')}</div>
+ <div class="link">${link(index,'GATE '+syllabusYear+' test papers and syllabi')}</div>`)
 }
 function papers(){
  $('h2').textContent='Official past papers'
- const base=site+'/static/doc/download/'
- $('#grid').innerHTML=[2026,2025,2024].flatMap(y=>[1,2].map(n=>{
- const cs='CS'+n
- const [paper,answers]=y===2026?['2026/QPs/'+cs,'2026/Keys/'+cs+'_Keys']:y===2025?['2025/'+cs+'2025','2025_Key/'+cs+'_Keys']:['2024/'+cs+'24S'+(n+4),'2024/'+cs+'FinalAnswerKey']
- return `<article><div class="section">GATE · Session ${n}</div><h3>${y} Computer Science · ${cs}</h3><div class="link">${link(base+paper+'.pdf','Question paper')}</div><br>${link(base+answers+'.pdf','Answer key')}</article>`
- })).join('')+link(site+'/download','Full IIT Madras archive')
+ const {root:base,papers:entries,index,label:caption}=paperArchive
+ $('#grid').innerHTML=entries.map(([year,session,paper,answers])=>
+  `<article><div class="section">GATE · Session ${session}</div><h3>${year} Computer Science · CS${session}</h3><div class="link">${link(base+paper,'Question paper')}</div><br>${link(base+answers,'Answer key')}</article>`
+ ).join('')+link(index,caption)
 }
 function quiz(i,n=0,score=0){
  if(n===3){

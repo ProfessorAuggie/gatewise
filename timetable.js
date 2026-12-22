@@ -1,11 +1,12 @@
 // Dates use MMDD on a non-leap template. Topic durations are totals in minutes.
-// Each group maps to an existing Gatewise subject and each row to a related lesson.
+// Each group maps to an existing GateGrid subject and each row to a related lesson.
 const courses=[
  ['Mathematics Level 1',0],['Discrete Mathematics',0],['Digital Logic',1],
  ['Computer Organization and Architecture',2],['Operating System',7],['Programming',3],
  ['Algorithms',4],['Data Structures',3],['Theory of Computation',5],['Compiler Design',6],
  ['Databases',8],['Quantitative Aptitude',10],['Computer Networks',9]
 ]
+/** @type {Array<Array<[number,number?,string?,number?,number?,number?]>>} */
 const blocks=[
  [
  [207,215,'Linear algebra',1260,1],[216,223,'Calculus',1020,2],[224,303,'Probability',990,3],[303]
@@ -70,7 +71,9 @@ const rounds=[
  [[1119,9,1],[1120,8,2],[1120,7,2],[1121,6,-1],[1121,5,-2],[1122,4,-3],[1122,3,-4],[1123,2,-5],[1123,1,-6],[1124,0,-7]]
 ]
 const dayMs=86400000
-const offset=md=>(Date.UTC(2025,Math.floor(md/100)-1,md%100)-Date.UTC(2025,1,7))/dayMs
+// Use a fixed non-leap reference year for month/day arithmetic only.
+const templateYear=2001
+const offset=md=>(Date.UTC(templateYear,Math.floor(md/100)-1,md%100)-Date.UTC(templateYear,1,7))/dayMs
 const duration=offset(1231)+1
 const template=Array.from({length:duration},()=>[])
 function schedule(from,to,task,minutes=0){

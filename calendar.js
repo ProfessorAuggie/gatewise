@@ -1,4 +1,4 @@
-const plannerKey='gatewiseSchedule'
+const plannerKey='gategridSchedule'
 let config=JSON.parse(localStorage.getItem(plannerKey)||'null')
 if(config&&!config.plan)config.plan='original'
 function archive(current){
@@ -14,6 +14,7 @@ function todayUTC(){
  return Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())
 }
 const iso=d=>new Date(d).toISOString().slice(0,10)
+/** @param {number} d @param {Intl.DateTimeFormatOptions} [options] */
 const fmt=(d,options={day:'numeric',month:'short',year:'numeric'})=>new Date(d).toLocaleDateString('en-GB',{...options,timeZone:'UTC'})
 const hours=m=>[m>=60?Math.floor(m/60)+'h':'',m%60?m%60+'m':''].filter(Boolean).join(' ')
 const timeOf=tasks=>tasks.reduce((sum,t)=>sum+t.minutes,0)
@@ -90,7 +91,7 @@ function setup(plan=config.plan){
   }
   $('#modeHint').textContent=back?(plan==='original'?'The last study day leaves at least 37 clear days before your exam.':'The last day is always exam eve, even on a rest day. Select fewer weekdays to start earlier.'):'Leave the finish date blank to keep the original pace. An earlier deadline combines days. A later deadline leaves extra time.'
   const data=new FormData(form)
-  const draft={plan,mode:data.get('mode'),start:data.get('start'),finish:data.get('finish'),exam:data.get('exam'),week:data.getAll('week').map(Number)}
+  const draft={plan,mode:back?'exam':'start',start:data.get('start'),finish:data.get('finish'),exam:data.get('exam'),week:data.getAll('week').map(Number)}
   const days=makePlan(draft)
   const out=$('#estimate'),submit=form.querySelector('[type=submit]')
   submit.disabled=true
@@ -203,18 +204,18 @@ function toggleTask(id,value){
 function exportPlan(){
  const compact=d=>iso(d).replaceAll('-','')
  const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
- const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gatewise//Study plan//EN']
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GateGrid//Study plan//EN']
  for(const [d,tasks] of agenda){
   if(!tasks.length)continue
   const escapeText=s=>s.replace(/[,;]/g,c=>'\\'+c)
   const detail=tasks.map(t=>escapeText(groupName(t))+' - '+escapeText(taskName(t))+(t.minutes?' ('+hours(t.minutes)+')':'')).join('\\n')
-  lines.push('BEGIN:VEVENT','UID:'+compact(d)+'-'+config.plan+'-gatewise@study.local','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+compact(d),'DTEND;VALUE=DATE:'+compact(d+dayMs),'SUMMARY:Gatewise - '+escapeText(tasks[0].title)+(tasks.length>1?' + '+(tasks.length-1):''),'DESCRIPTION:'+detail,'END:VEVENT')
+  lines.push('BEGIN:VEVENT','UID:'+compact(d)+'-'+config.plan+'-gategrid@study.local','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+compact(d),'DTEND;VALUE=DATE:'+compact(d+dayMs),'SUMMARY:GateGrid - '+escapeText(tasks[0].title)+(tasks.length>1?' + '+(tasks.length-1):''),'DESCRIPTION:'+detail,'END:VEVENT')
  }
  lines.push('END:VCALENDAR')
  const file=new Blob([lines.map(s=>s.match(/.{1,60}/gu).join('\r\n ')).join('\r\n')+'\r\n'],{type:'text/calendar'})
  const a=document.createElement('a')
  a.href=URL.createObjectURL(file)
- a.download='gatewise-'+config.plan+'-'+compact(agenda.keys().next().value)+'.ics'
+ a.download='gategrid-'+config.plan+'-'+compact(agenda.keys().next().value)+'.ics'
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
